@@ -1,0 +1,130 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+// 与Python后端数据库模型保持一致
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model Book {
+  id          String   @id @default(cuid())
+  title       String
+  author      String?
+  fileName    String   @map("file_name")
+  filePath    String   @map("file_path")
+  totalPages  Int      @map("total_pages")
+  uploadedAt  DateTime @default(now()) @map("uploaded_at")
+  updatedAt   DateTime @updatedAt @map("updated_at")
+
+  chapters    Chapter[]
+  userProgress UserProgress[]
+
+  @@map("books")
+}
+
+model Chapter {
+  id          String   @id @default(cuid())
+  bookId      String   @map("book_id")
+  title       String
+  chapterNum  Int      @map("chapter_num")
+  startPage   Int      @map("start_page")
+  endPage     Int      @map("end_page")
+  content     String
+  summary     String?
+
+  book        Book     @relation(fields: [bookId], references: [id], onDelete: Cascade)
+  questions   Question[]
+  knowledgeCards KnowledgeCard[]
+  userProgress UserProgress[]
+
+  @@index([bookId])
+  @@map("chapters")
+}
+
+model Question {
+  id          String   @id @default(cuid())
+  chapterId   String   @map("chapter_id")
+
+  type        String   // factual, comprehension, critical
+  difficulty  Int      // 1-5
+  question    String
+  options     String?  // JSON格式，用于选择题
+  correctAnswer String @map("correct_answer")
+  explanation String?
+
+  chapter     Chapter  @relation(fields: [chapterId], references: [id], onDelete: Cascade)
+  answers     UserAnswer[]
+
+  @@index([chapterId])
+  @@map("questions")
+}
+
+model KnowledgeCard {
+  id          String   @id @default(cuid())
+  chapterId   String   @map("chapter_id")
+
+  keyword     String
+  title       String
+  content     String
+  type        String   // definition, concept, example, diagram
+  relatedText String?  @map("related_text")
+
+  chapter     Chapter  @relation(fields: [chapterId], references: [id], onDelete: Cascade)
+
+  @@index([chapterId])
+  @@map("knowledge_cards")
+}
+
+model UserAnswer {
+  id          String   @id @default(cuid())
+  questionId  String   @map("question_id")
+
+  userId      String   @map("user_id")
+  answer      String
+  isCorrect   Boolean  @map("is_correct")
+  answeredAt  DateTime @default(now()) @map("answered_at")
+
+  question    Question @relation(fields: [questionId], references: [id], onDelete: Cascade)
+
+  @@index([questionId])
+  @@index([userId])
+  @@map("user_answers")
+}
+
+model UserProgress {
+  id          String   @id @default(cuid())
+  userId      String   @map("user_id")
+  bookId      String   @map("book_id")
+  chapterId   String   @map("chapter_id")
+
+  currentPage Int      @default(0) @map("current_page")
+  completed   Boolean  @default(false)
+  score       Float?
+  startedAt   DateTime @default(now()) @map("started_at")
+  completedAt DateTime? @map("completed_at")
+
+  book        Book     @relation(fields: [bookId], references: [id], onDelete: Cascade)
+  chapter     Chapter  @relation(fields: [chapterId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, bookId, chapterId], name: "user_book_chapter_unique")
+  @@index([bookId])
+  @@index([userId])
+  @@map("user_progress")
+}
+
+model UserConfig {
+  id          String   @id @default(cuid())
+  userId      String   @unique @map("user_id")
+  knowledgeLevel Int   @default(3) @map("knowledge_level") // 1-5, 用户知识水平
+  questionDifficulty Int @default(3) @map("question_difficulty") // 1-5, 问题难度偏好
+  learningGoals String? @map("learning_goals")
+
+  @@index([userId])
+  @@map("user_configs")
+}
