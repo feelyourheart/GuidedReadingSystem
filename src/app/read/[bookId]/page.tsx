@@ -83,7 +83,7 @@ export default function ReadBookPage() {
       setLoading(true)
 
       // 加载书籍详情
-      const bookResponse = await fetch(`/api/books/${bookId}?XTransformPort=3030`)
+      const bookResponse = await fetch(`/api/books/${bookId}/?XTransformPort=3030`)
       if (!bookResponse.ok) throw new Error('Failed to fetch book')
       const bookData = await bookResponse.json()
       setBook(bookData)
@@ -100,7 +100,7 @@ export default function ReadBookPage() {
 
   const loadQuestions = async (chapterId: string) => {
     try {
-      const response = await fetch(`/api/questions/chapter/${chapterId}?XTransformPort=3030`)
+      const response = await fetch(`/api/questions/chapter/${chapterId}/?XTransformPort=3030`)
       if (response.ok) {
         const data = await response.json()
         setQuestions(data)
@@ -112,7 +112,7 @@ export default function ReadBookPage() {
 
   const loadKnowledgeCards = async (chapterId: string) => {
     try {
-      const response = await fetch(`/api/knowledge/chapter/${chapterId}?XTransformPort=3030`)
+      const response = await fetch(`/api/knowledge/chapter/${chapterId}/?XTransformPort=3030`)
       if (response.ok) {
         const data = await response.json()
         setKnowledgeCards(data)

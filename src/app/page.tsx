@@ -50,7 +50,7 @@ export default function Home() {
   const loadBooks = async () => {
     try {
       setLoading(true)
-      const response = await fetch('/api/books?XTransformPort=3030')
+      const response = await fetch('/api/books/?XTransformPort=3030')
       if (!response.ok) throw new Error('Failed to fetch books')
       const data = await response.json()
       setBooks(data)
@@ -132,7 +132,7 @@ export default function Home() {
     if (!confirm(`确定要删除《${bookTitle}》吗？`)) return
 
     try {
-      const response = await fetch(`/api/books/${bookId}?XTransformPort=3030`, {
+      const response = await fetch(`/api/books/${bookId}/?XTransformPort=3030`, {
         method: 'DELETE',
       })
 

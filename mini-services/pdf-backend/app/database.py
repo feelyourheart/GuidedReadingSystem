@@ -4,9 +4,12 @@
 from sqlalchemy import create_engine
 from sqlalchemy.ext.declarative import declarative_base
 from sqlalchemy.orm import sessionmaker
+from pathlib import Path
 
-# SQLite数据库路径
-DATABASE_URL = "sqlite:///./db/reading_assistant.db"
+# SQLite数据库路径 - 使用绝对路径
+DB_DIR = Path(__file__).parent.parent / "db"
+DB_DIR.mkdir(exist_ok=True, parents=True)
+DATABASE_URL = f"sqlite:///{DB_DIR}/reading_assistant.db"
 
 # 创建数据库引擎
 engine = create_engine(
