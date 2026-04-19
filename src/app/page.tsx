@@ -371,7 +371,7 @@ export default function Home() {
       </main>
 
       {/* Footer */}
-      <footer className="border-t py-6">
+      <footer className="border-t py-6 mt-auto">
         <div className="container mx-auto px-4 text-center text-sm text-muted-foreground">
           <p>© 2025 引导式阅读 - AI阅读教练</p>
         </div>

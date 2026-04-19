@@ -81,19 +81,13 @@ export default function ReadBookPage() {
   const loadBookData = async () => {
     try {
       setLoading(true)
-      
+
       // 加载书籍详情
       const bookResponse = await fetch(`/api/books/${bookId}?XTransformPort=3030`)
       if (!bookResponse.ok) throw new Error('Failed to fetch book')
       const bookData = await bookResponse.json()
       setBook(bookData)
       setChapters(bookData.chapters || [])
-
-      // 加载问题
-      await loadQuestions()
-
-      // 加载知识卡片
-      await loadKnowledgeCards()
 
     } catch (error) {
       console.error('Error loading book data:', error)
@@ -104,9 +98,9 @@ export default function ReadBookPage() {
     }
   }
 
-  const loadQuestions = async () => {
+  const loadQuestions = async (chapterId: string) => {
     try {
-      const response = await fetch(`/api/questions/chapter/${bookId}?XTransformPort=3030`)
+      const response = await fetch(`/api/questions/chapter/${chapterId}?XTransformPort=3030`)
       if (response.ok) {
         const data = await response.json()
         setQuestions(data)
@@ -116,9 +110,9 @@ export default function ReadBookPage() {
     }
   }
 
-  const loadKnowledgeCards = async () => {
+  const loadKnowledgeCards = async (chapterId: string) => {
     try {
-      const response = await fetch(`/api/knowledge/chapter/${bookId}?XTransformPort=3030`)
+      const response = await fetch(`/api/knowledge/chapter/${chapterId}?XTransformPort=3030`)
       if (response.ok) {
         const data = await response.json()
         setKnowledgeCards(data)
@@ -149,7 +143,7 @@ export default function ReadBookPage() {
 
       const result = await response.json()
       toast.success(result.message || '问题生成成功')
-      await loadQuestions()
+      await loadQuestions(selectedChapter.id)
     } catch (error: any) {
       console.error('Error generating questions:', error)
       toast.error(error.message || '问题生成失败')
@@ -178,7 +172,7 @@ export default function ReadBookPage() {
 
       const result = await response.json()
       toast.success(result.message || '知识卡片生成成功')
-      await loadKnowledgeCards()
+      await loadKnowledgeCards(selectedChapter.id)
     } catch (error: any) {
       console.error('Error generating cards:', error)
       toast.error(error.message || '知识卡片生成失败')
@@ -247,7 +241,13 @@ export default function ReadBookPage() {
                     {chapters.map((chapter) => (
                       <button
                         key={chapter.id}
-                        onClick={() => setSelectedChapter(chapter)}
+                        onClick={() => {
+                          setSelectedChapter(chapter)
+                          setQuestions([])
+                          setKnowledgeCards([])
+                          loadQuestions(chapter.id)
+                          loadKnowledgeCards(chapter.id)
+                        }}
                         className={`w-full text-left p-3 rounded-lg transition-colors ${
                           selectedChapter?.id === chapter.id
                             ? 'bg-primary text-primary-foreground'
@@ -458,7 +458,7 @@ export default function ReadBookPage() {
       </main>
 
       {/* Footer */}
-      <footer className="border-t py-4">
+      <footer className="border-t py-4 mt-auto">
         <div className="container mx-auto px-4 text-center text-sm text-muted-foreground">
           {book.title} · 引导式阅读
         </div>
