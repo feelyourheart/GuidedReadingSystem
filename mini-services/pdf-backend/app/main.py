@@ -3,7 +3,7 @@ FastAPI主应用
 """
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
-from app.api import books, chapters, questions, knowledge
+from app.api import books, chapters, questions, knowledge, assessment, interactions, reports
 from app.db_utils import init_db
 
 # 创建FastAPI应用实例
@@ -27,6 +27,9 @@ app.include_router(books.router, prefix="/api")
 app.include_router(chapters.router, prefix="/api")
 app.include_router(questions.router, prefix="/api")
 app.include_router(knowledge.router, prefix="/api")
+app.include_router(assessment.router, prefix="/api")
+app.include_router(interactions.router, prefix="/api")
+app.include_router(reports.router, prefix="/api")
 
 
 @app.on_event("startup")

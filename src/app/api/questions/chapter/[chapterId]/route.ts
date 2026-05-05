@@ -8,7 +8,7 @@ export async function GET(
   { params }: { params: { chapterId: string } }
 ) {
   try {
-    const response = await fetch(`${BACKEND_URL}/api/questions/chapter/${params.chapterId}`, {
+    const response = await fetch(`${BACKEND_URL}/api/questions?chapter_id=${params.chapterId}`, {
       method: 'GET',
       headers: {
         'Content-Type': 'application/json',

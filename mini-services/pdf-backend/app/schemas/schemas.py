@@ -23,6 +23,8 @@ class BookUpdate(BaseModel):
 
 class BookResponse(BookBase):
     id: str
+    title: str
+    author: Optional[str] = None
     file_name: str
     file_path: str
     total_pages: int
@@ -31,10 +33,6 @@ class BookResponse(BookBase):
 
     class Config:
         from_attributes = True
-
-
-class BookWithChapters(BookResponse):
-    chapters: List['ChapterResponse'] = []
 
 
 # ============= Chapter Schemas =============
@@ -64,6 +62,35 @@ class ChapterResponse(ChapterBase):
 
     class Config:
         from_attributes = True
+
+
+class BookWithChapters(BookResponse):
+    chapters: List[ChapterResponse] = []
+
+
+# ============= PDF Parse Schemas =============
+class PDFParseRequest(BaseModel):
+    book_id: str
+    extract_text: bool = True
+    detect_chapters: bool = True
+    generate_summary: bool = False
+
+
+class PDFParseResponse(BaseModel):
+    success: bool
+    book_id: str
+    chapters_created: int
+    message: str
+    chapters: List[ChapterResponse] = []
+
+
+class PDFUploadResponse(BaseModel):
+    success: bool
+    book_id: str
+    title: str
+    author: Optional[str] = None
+    total_pages: int
+    message: str
 
 
 # ============= Question Schemas =============
@@ -183,31 +210,6 @@ class UserConfigResponse(UserConfigBase):
         from_attributes = True
 
 
-# ============= PDF Parse Schemas =============
-class PDFParseRequest(BaseModel):
-    book_id: str
-    extract_text: bool = True
-    detect_chapters: bool = True
-    generate_summary: bool = False
-
-
-class PDFParseResponse(BaseModel):
-    success: bool
-    book_id: str
-    chapters_created: int
-    message: str
-    chapters: List[ChapterResponse] = []
-
-
-class PDFUploadResponse(BaseModel):
-    success: bool
-    book_id: str
-    title: str
-    author: Optional[str] = None
-    total_pages: int
-    message: str
-
-
 # ============= Statistics Schemas =============
 class UserStatistics(BaseModel):
     total_books: int
@@ -228,6 +230,11 @@ class GenerateQuestionsRequest(BaseModel):
     difficulty: int = Field(default=3, ge=1, le=5, description="问题难度等级（1-5）")
 
 
+class QuestionDetailResponse(QuestionResponse):
+    """问题详情（包含相关文本）"""
+    related_text: Optional[str] = None
+
+
 class GenerateQuestionsResponse(BaseModel):
     success: bool
     chapter_id: str
@@ -235,11 +242,6 @@ class GenerateQuestionsResponse(BaseModel):
     questions: List[QuestionResponse] = []
     message: Optional[str] = None
     error: Optional[str] = None
-
-
-class QuestionDetailResponse(QuestionResponse):
-    """问题详情（包含相关文本）"""
-    related_text: Optional[str] = None
 
 
 # ============= Knowledge Card Generation Schemas =============
@@ -289,4 +291,121 @@ class ExtractKeywordsRequest(BaseModel):
 class ExtractKeywordsResponse(BaseModel):
     success: bool
     keywords: List[str] = []
+
+
+# ============= Assessment Schemas =============
+class SubmitAnswerRequest(BaseModel):
+    """提交答案请求"""
+    question_id: str
+    user_id: str
+    answer: str
+
+
+class SubmitAnswerResponse(BaseModel):
+    """提交答案响应"""
+    success: bool
+    is_correct: bool
+    correct_answer: str
+    explanation: Optional[str] = None
+    feedback: Optional[str] = None
+    score: float
+
+
+class ChapterAssessmentResponse(BaseModel):
+    """章节成效检验响应"""
+    chapter_id: str
+    total_questions: int
+    answered_questions: int
+    correct_count: int
+    average_score: float
+    type_breakdown: dict  # 各类型问题的得分情况
+    weak_points: List[str]  # 需要加强的知识点
+    suggestions: List[str]  # 学习建议
+
+
+class BookAssessmentResponse(BaseModel):
+    """书籍成效检验响应"""
+    book_id: str
+    total_chapters: int
+    completed_chapters: int
+    total_questions: int
+    answered_questions: int
+    overall_score: float
+    chapter_scores: List[dict]  # 各章节得分
+    weak_points: List[str]
+    suggestions: List[str]
+
+
+# ============= Interaction Schemas =============
+class InteractionBase(BaseModel):
+    """交互基础模型"""
+    user_id: str
+    book_id: str
+    chapter_id: str
+    interaction_type: str  # highlight, note, question, answer, bookmark
+    content: str
+    position: Optional[int] = None  # 在章节中的位置
+
+
+class InteractionCreate(InteractionBase):
+    """创建交互"""
+    pass
+
+
+class InteractionUpdate(BaseModel):
+    """更新交互"""
+    content: Optional[str] = None
+    position: Optional[int] = None
+
+
+class InteractionResponse(InteractionBase):
+    """交互响应"""
+    id: str
+    created_at: datetime
+    updated_at: datetime
+
+    class Config:
+        from_attributes = True
+
+
+# ============= Learning Report Schemas =============
+class ChapterReport(BaseModel):
+    """章节学习报告"""
+    chapter_id: str
+    chapter_title: str
+    time_spent: int  # 学习时长（分钟）
+    questions_answered: int
+    correct_rate: float
+    interactions_count: int  # 交互次数
+    knowledge_points: List[str]  # 掌握的知识点
+    weak_points: List[str]  # 薄弱点
+
+
+class BookReport(BaseModel):
+    """书籍学习报告"""
+    book_id: str
+    book_title: str
+    total_time_spent: int  # 总学习时长（分钟）
+    total_chapters: int
+    completed_chapters: int
+    overall_progress: float  # 整体进度（0-1）
+    overall_score: float  # 整体得分
+    chapter_reports: List[ChapterReport]
+    strengths: List[str]  # 优势
+    improvements: List[str]  # 需要改进的地方
+    recommendations: List[str]  # 学习建议
+
+
+class GenerateReportRequest(BaseModel):
+    """生成报告请求"""
+    book_id: str
+    user_id: str
+    include_chapters: bool = True  # 是否包含章节详情
+    include_interactions: bool = True  # 是否包含交互分析
+
+
+class GenerateReportResponse(BaseModel):
+    """生成报告响应"""
+    success: bool
+    report: Optional[BookReport] = None
     error: Optional[str] = None

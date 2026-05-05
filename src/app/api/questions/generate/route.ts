@@ -18,7 +18,19 @@ export async function POST(request: Request) {
     if (!response.ok) {
       const errorText = await response.text()
       console.error('Backend error:', errorText)
-      throw new Error('Backend request failed')
+
+      try {
+        const errorData = JSON.parse(errorText)
+        return NextResponse.json(
+          { error: errorData.detail || 'Backend request failed' },
+          { status: response.status }
+        )
+      } catch {
+        return NextResponse.json(
+          { error: errorText || 'Backend request failed' },
+          { status: response.status }
+        )
+      }
     }
 
     const data = await response.json()

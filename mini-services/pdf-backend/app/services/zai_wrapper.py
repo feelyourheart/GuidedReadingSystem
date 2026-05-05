@@ -61,13 +61,42 @@ class ZAIWrapper:
         # 执行命令
         for attempt in range(max_retries):
             try:
+                # 记录执行的命令（截断过长的 prompt）
+                cmd_log = cmd.copy()
+                if len(cmd_log) > 4:
+                    cmd_log[3] = cmd_log[3][:100] + "..."
+                logger.info(f"Executing z-ai command: {' '.join(cmd_log)}")
+
                 result = await self._run_command(cmd)
 
                 if result.returncode == 0:
+                    # 记录原始输出
+                    logger.info(f"z-ai CLI stdout: {result.stdout[:500]}...")
+                    if result.stderr:
+                        logger.info(f"z-ai CLI stderr: {result.stderr[:500]}...")
+
                     # 尝试解析JSON输出
                     try:
                         data = json.loads(result.stdout)
-                        content = data.get("response", result.stdout)
+                        # z-ai CLI 返回的格式是 OpenAI 兼容格式
+                        if "choices" in data and len(data["choices"]) > 0:
+                            content = data["choices"][0]["message"]["content"]
+                        elif "response" in data:
+                            content = data["response"]
+                        elif "error" in data:
+                            # 处理错误响应
+                            error_msg = data.get("error", {})
+                            if isinstance(error_msg, dict):
+                                error_msg = json.dumps(error_msg, ensure_ascii=False)
+                            logger.error(f"API returned error: {error_msg}")
+                            return LLMResponse(
+                                success=False,
+                                content="",
+                                error=f"API error: {error_msg}",
+                                raw_output=result.stdout
+                            )
+                        else:
+                            content = result.stdout
                     except json.JSONDecodeError:
                         content = result.stdout.strip()
 
@@ -77,7 +106,9 @@ class ZAIWrapper:
                         raw_output=result.stdout
                     )
                 else:
-                    logger.error(f"z-ai command failed: {result.stderr}")
+                    logger.error(f"z-ai command failed with return code {result.returncode}")
+                    logger.error(f"stderr: {result.stderr}")
+                    logger.error(f"stdout: {result.stdout}")
 
             except Exception as e:
                 logger.error(f"Attempt {attempt + 1} failed: {str(e)}")

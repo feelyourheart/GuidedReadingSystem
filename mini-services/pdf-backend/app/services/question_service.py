@@ -8,7 +8,7 @@ import uuid
 from typing import List, Dict, Optional, Literal
 from sqlalchemy.orm import Session
 from app.models.models import Chapter, Question
-from app.services.zai_wrapper import get_zai_client, LLMResponse
+from app.services.zhipu_wrapper import get_zhipu_client, LLMResponse
 import logging
 
 logging.basicConfig(level=logging.INFO)
@@ -18,14 +18,14 @@ logger = logging.getLogger(__name__)
 class QuestionGenerator:
     """问题生成器"""
 
-    def __init__(self, zai_client=None):
+    def __init__(self, zhipu_client=None):
         """
         初始化问题生成器
 
         Args:
-            zai_client: z-ai客户端（可选）
+            zhipu_client: 智谱AI客户端（可选）
         """
-        self.zai = zai_client or get_zai_client()
+        self.zai = zhipu_client or get_zhipu_client()
 
     async def generate_factual_questions(
         self,
@@ -219,15 +219,20 @@ class QuestionGenerator:
             解析后的问题列表
         """
         try:
+            # 添加日志：记录原始内容
+            logger.info(f"AI返回的原始内容: {content[:500]}...")  # 只记录前500个字符
+
             # 尝试提取JSON部分
             json_match = re.search(r'\{[\s\S]*\}', content)
             if json_match:
                 content = json_match.group(0)
+                logger.info(f"提取的JSON: {content[:500]}...")  # 记录提取的JSON
 
             data = json.loads(content)
 
             if "questions" not in data:
-                logger.warning("No 'questions' key in response")
+                logger.warning(f"No 'questions' key in response. Available keys: {list(data.keys())}")
+                logger.warning(f"Full response: {json.dumps(data, ensure_ascii=False, indent=2)[:1000]}...")
                 return []
 
             questions = []
@@ -244,7 +249,7 @@ class QuestionGenerator:
 
         except json.JSONDecodeError as e:
             logger.error(f"Failed to parse questions JSON: {str(e)}")
-            logger.error(f"Content: {content}")
+            logger.error(f"Content: {content[:1000]}...")
             return []
         except Exception as e:
             logger.error(f"Error parsing questions: {str(e)}")

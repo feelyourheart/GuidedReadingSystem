@@ -1,141 +1,218 @@
-# 🚀 Welcome to Z.ai Code Scaffold
+# 📚 引导式阅读系统 (Guided Reading System)
 
-A modern, production-ready web application scaffold powered by cutting-edge technologies, designed to accelerate your development with [Z.ai](https://chat.z.ai)'s AI-powered coding assistance.
+一个基于AI的智能阅读辅助系统，通过自动生成引导性问题、知识卡片和学习报告，帮助用户更高效地阅读和理解书籍内容。
 
-## ✨ Technology Stack
+## ✨ 核心功能
 
-This scaffold provides a robust foundation built with:
+### 🎯 智能问题生成
+- 自动生成三种类型的问题：
+  - **事实性问题** - 检验对基本信息的理解
+  - **理解性问题** - 深化对内容的理解
+  - **思辨性问题** - 培养批判性思维
+- 支持自定义问题难度（1-5级）
+- AI生成答案解析
 
-### 🎯 Core Framework
-- **⚡ Next.js 15** - The React framework for production with App Router
-- **📘 TypeScript 5** - Type-safe JavaScript for better developer experience
-- **🎨 Tailwind CSS 4** - Utility-first CSS framework for rapid UI development
+### 💡 知识卡片
+- 自动提取章节关键概念
+- 生成知识解释卡片
+- 支持多种类型：定义、概念、示例等
+- 点击关键词即可查看详细解释
 
-### 🧩 UI Components & Styling
-- **🧩 shadcn/ui** - High-quality, accessible components built on Radix UI
-- **🎯 Lucide React** - Beautiful & consistent icon library
-- **🌈 Framer Motion** - Production-ready motion library for React
-- **🎨 Next Themes** - Perfect dark mode in 2 lines of code
+### ✅ 成效检验
+- 实时评估答案正确性
+- 提供个性化反馈
+- 分析薄弱环节
+- 生成学习建议
 
-### 📋 Forms & Validation
-- **🎣 React Hook Form** - Performant forms with easy validation
-- **✅ Zod** - TypeScript-first schema validation
+### 📊 学习报告
+- 整体学习进度统计
+- 章节级详细分析
+- 优势与改进建议
+- 个性化学习推荐
 
-### 🔄 State Management & Data Fetching
-- **🐻 Zustand** - Simple, scalable state management
-- **🔄 TanStack Query** - Powerful data synchronization for React
-- **🌐 Fetch** - Promise-based HTTP request
+### 📝 交互记录
+- 支持高亮、笔记、书签等交互
+- 记录学习轨迹
+- 分析学习行为
 
-### 🗄️ Database & Backend
-- **🗄️ Prisma** - Next-generation TypeScript ORM
-- **🔐 NextAuth.js** - Complete open-source authentication solution
+## 🛠️ 技术栈
 
-### 🎨 Advanced UI Features
-- **📊 TanStack Table** - Headless UI for building tables and datagrids
-- **🖱️ DND Kit** - Modern drag and drop toolkit for React
-- **📊 Recharts** - Redefined chart library built with React and D3
-- **🖼️ Sharp** - High performance image processing
+### 前端
+- **Next.js 15** - React框架，使用App Router
+- **TypeScript** - 类型安全的JavaScript
+- **Tailwind CSS** - 实用优先的CSS框架
+- **shadcn/ui** - 高质量的UI组件库
+- **Lucide React** - 美观的图标库
 
-### 🌍 Internationalization & Utilities
-- **🌍 Next Intl** - Internationalization library for Next.js
-- **📅 Date-fns** - Modern JavaScript date utility library
-- **🪝 ReactUse** - Collection of essential React hooks for modern development
+### 后端
+- **FastAPI** - 现代化的Python Web框架
+- **SQLAlchemy** - Python SQL工具包和ORM
+- **智谱AI** - AI能力提供方
+  - 大语言模型（GLM-4）
+  - 文档解析
+  - 智能问答
 
-## 🎯 Why This Scaffold?
+### 数据库
+- **SQLite** - 轻量级关系型数据库
+- **Prisma** - 现代化的ORM工具
 
-- **🏎️ Fast Development** - Pre-configured tooling and best practices
-- **🎨 Beautiful UI** - Complete shadcn/ui component library with advanced interactions
-- **🔒 Type Safety** - Full TypeScript configuration with Zod validation
-- **📱 Responsive** - Mobile-first design principles with smooth animations
-- **🗄️ Database Ready** - Prisma ORM configured for rapid backend development
-- **🔐 Auth Included** - NextAuth.js for secure authentication flows
-- **📊 Data Visualization** - Charts, tables, and drag-and-drop functionality
-- **🌍 i18n Ready** - Multi-language support with Next Intl
-- **🚀 Production Ready** - Optimized build and deployment settings
-- **🤖 AI-Friendly** - Structured codebase perfect for AI assistance
+## 📁 项目结构
 
-## 🚀 Quick Start
+```
+GuidedReadingSystem/
+├── src/                          # Next.js前端代码
+│   ├── app/                       # App Router页面
+│   │   ├── api/                   # API路由
+│   │   │   ├── books/             # 书籍相关API
+│   │   │   ├── questions/          # 问题相关API
+│   │   │   ├── knowledge/          # 知识卡片相关API
+│   │   │   ├── assessment/        # 成效检验API
+│   │   │   ├── interactions/      # 交互记录API
+│   │   │   └── reports/          # 学习报告API
+│   │   ├── read/[bookId]/       # 阅读页面
+│   │   └── page.tsx             # 主页
+│   ├── components/                # React组件
+│   │   └── ui/                 # UI组件
+│   └── lib/                     # 工具函数
+├── mini-services/
+│   └── pdf-backend/             # Python后端服务
+│       ├── app/
+│       │   ├── api/              # FastAPI路由
+│       │   ├── models/           # 数据库模型
+│       │   ├── schemas/          # Pydantic schemas
+│       │   ├── services/         # 业务逻辑
+│       │   │   ├── pdf_service.py
+│       │   │   ├── question_service.py
+│       │   │   ├── knowledge_service.py
+│       │   │   ├── assessment_service.py
+│       │   │   ├── interaction_service.py
+│       │   │   └── report_service.py
+│       │   └── main.py          # FastAPI应用入口
+│       └── uploads/             # 上传的PDF文件
+├── prisma/                     # Prisma配置
+├── public/                     # 静态资源
+└── README.md                   # 项目说明
+```
+
+## 🚀 快速开始
+
+### 前置要求
+- Node.js 18+
+- Python 3.9+
+- Bun (推荐) 或 npm
+
+### 安装依赖
 
 ```bash
-# Install dependencies
+# 安装前端依赖
+cd /path/to/GuidedReadingSystem
 bun install
 
-# Start development server
+# 安装后端依赖
+cd mini-services/pdf-backend
+pip install -r requirements.txt
+```
+
+### 启动服务
+
+```bash
+# 启动后端服务 (终端1)
+cd mini-services/pdf-backend
+python3 -m uvicorn app.main:app --host 0.0.0.0 --port 3030 --reload
+
+# 启动前端服务 (终端2)
+cd /path/to/GuidedReadingSystem
 bun run dev
-
-# Build for production
-bun run build
-
-# Start production server
-bun start
 ```
 
-Open [http://localhost:3000](http://localhost:3000) to see your application running.
+### 访问应用
 
-## 🤖 Powered by Z.ai
+- 前端: http://localhost:3000
+- 后端API文档: http://localhost:3030/docs
 
-This scaffold is optimized for use with [Z.ai](https://chat.z.ai) - your AI assistant for:
+## 📖 使用指南
 
-- **💻 Code Generation** - Generate components, pages, and features instantly
-- **🎨 UI Development** - Create beautiful interfaces with AI assistance  
-- **🔧 Bug Fixing** - Identify and resolve issues with intelligent suggestions
-- **📝 Documentation** - Auto-generate comprehensive documentation
-- **🚀 Optimization** - Performance improvements and best practices
+1. **上传书籍**
+   - 点击主页的"上传PDF"按钮
+   - 选择PDF文件并填写书名、作者信息
+   - 系统自动解析PDF并提取章节
 
-Ready to build something amazing? Start chatting with Z.ai at [chat.z.ai](https://chat.z.ai) and experience the future of AI-powered development!
+2. **阅读书籍**
+   - 从书籍列表选择要阅读的书籍
+   - 在左侧选择章节
+   - 查看章节内容
 
-## 📁 Project Structure
+3. **生成问题**
+   - 切换到"引导问题"标签页
+   - 点击"生成问题"按钮
+   - 系统自动生成三种类型的问题
 
+4. **回答问题**
+   - 在问题下方输入答案
+   - 点击"提交答案"
+   - 查看AI生成的反馈和解析
+
+5. **查看知识卡片**
+   - 切换到"知识卡片"标签页
+   - 点击"生成知识卡片"按钮
+   - 查看关键概念的解释
+
+6. **生成学习报告**
+   - 切换到"学习报告"标签页
+   - 点击"生成学习报告"按钮
+   - 查看整体学习情况和个性化建议
+
+## 🔧 配置说明
+
+### 后端配置
+
+编辑 `mini-services/pdf-backend/app/config.py`:
+
+```python
+# 智谱AI配置
+ZHIPU_API_KEY = "your-api-key"  # 替换为你的API密钥
+ZHIPU_API_URL = "https://open.bigmodel.cn/api/paas/v4/chat/completions"
+
+# 数据库配置
+DATABASE_URL = "sqlite:///./pdf_reader.db"
 ```
-src/
-├── app/                 # Next.js App Router pages
-├── components/          # Reusable React components
-│   └── ui/             # shadcn/ui components
-├── hooks/              # Custom React hooks
-└── lib/                # Utility functions and configurations
-```
 
-## 🎨 Available Features & Components
+### 前端配置
 
-This scaffold includes a comprehensive set of modern web development tools:
+前端会自动连接到 `http://localhost:3030` 的后端服务。
 
-### 🧩 UI Components (shadcn/ui)
-- **Layout**: Card, Separator, Aspect Ratio, Resizable Panels
-- **Forms**: Input, Textarea, Select, Checkbox, Radio Group, Switch
-- **Feedback**: Alert, Toast (Sonner), Progress, Skeleton
-- **Navigation**: Breadcrumb, Menubar, Navigation Menu, Pagination
-- **Overlay**: Dialog, Sheet, Popover, Tooltip, Hover Card
-- **Data Display**: Badge, Avatar, Calendar
+## 📝 开发说明
 
-### 📊 Advanced Data Features
-- **Tables**: Powerful data tables with sorting, filtering, pagination (TanStack Table)
-- **Charts**: Beautiful visualizations with Recharts
-- **Forms**: Type-safe forms with React Hook Form + Zod validation
+### 添加新功能
 
-### 🎨 Interactive Features
-- **Animations**: Smooth micro-interactions with Framer Motion
-- **Drag & Drop**: Modern drag-and-drop functionality with DND Kit
-- **Theme Switching**: Built-in dark/light mode support
+1. **后端**
+   - 在 `app/models/models.py` 添加数据库模型
+   - 在 `app/schemas/schemas.py` 添加Pydantic schemas
+   - 在 `app/services/` 添加业务逻辑
+   - 在 `app/api/` 添加API路由
+   - 在 `app/main.py` 注册路由
 
-### 🔐 Backend Integration
-- **Authentication**: Ready-to-use auth flows with NextAuth.js
-- **Database**: Type-safe database operations with Prisma
-- **API Client**: HTTP requests with Fetch + TanStack Query
-- **State Management**: Simple and scalable with Zustand
+2. **前端**
+   - 在 `src/app/api/` 添加API代理路由
+   - 在 `src/components/` 添加React组件
+   - 在页面中使用组件和API
 
-### 🌍 Production Features
-- **Internationalization**: Multi-language support with Next Intl
-- **Image Optimization**: Automatic image processing with Sharp
-- **Type Safety**: End-to-end TypeScript with Zod validation
-- **Essential Hooks**: 100+ useful React hooks with ReactUse for common patterns
+### 代码规范
 
-## 🤝 Get Started with Z.ai
+- **Python**: 遵循PEP 8规范
+- **TypeScript**: 使用严格模式
+- **组件**: 使用函数式组件和Hooks
+- **API**: RESTful风格
 
-1. **Clone this scaffold** to jumpstart your project
-2. **Visit [chat.z.ai](https://chat.z.ai)** to access your AI coding assistant
-3. **Start building** with intelligent code generation and assistance
-4. **Deploy with confidence** using the production-ready setup
+## 🤝 贡献
+
+欢迎提交Issue和Pull Request！
+
+## 📄 许可证
+
+MIT License
 
 ---
 
-Built with ❤️ for the developer community. Supercharged by [Z.ai](https://chat.z.ai) 🚀
+Built with ❤️ for better reading experience 📚
+EOF

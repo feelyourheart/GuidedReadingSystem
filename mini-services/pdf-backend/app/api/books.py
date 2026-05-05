@@ -3,7 +3,7 @@
 """
 from fastapi import APIRouter, Depends, HTTPException, UploadFile, File
 from sqlalchemy.orm import Session
-from typing import List
+from typing import List, Optional
 import shutil
 from pathlib import Path
 import uuid
@@ -13,6 +13,7 @@ from app.models.models import Book, Chapter
 from app.schemas.schemas import (
     BookResponse,
     BookWithChapters,
+    ChapterResponse,
     PDFUploadResponse,
     PDFParseResponse,
     PDFParseRequest
@@ -32,8 +33,8 @@ pdf_service = PDFService(upload_dir=str(UPLOAD_DIR))
 @router.post("/upload", response_model=PDFUploadResponse)
 async def upload_book(
     file: UploadFile = File(...),
-    title: str = None,
-    author: str = None,
+    title: Optional[str] = None,
+    author: Optional[str] = None,
     db: Session = Depends(get_db)
 ):
     """
@@ -90,13 +91,28 @@ async def upload_book(
     )
 
 
-@router.get("/", response_model=List[BookResponse])
+@router.get("/", response_model=List[BookWithChapters])
 def get_books(db: Session = Depends(get_db)):
     """
-    获取所有书籍列表
+    获取所有书籍列表（包含章节）
     """
     books = db.query(Book).all()
-    return books
+    result = []
+    for book in books:
+        # 获取该书籍的章节列表
+        chapters = db.query(Chapter).filter(Chapter.book_id == book.id).order_by(Chapter.chapter_num).all()
+        result.append(BookWithChapters(
+            id=book.id,
+            title=book.title,
+            author=book.author,
+            file_name=book.file_name,
+            file_path=book.file_path,
+            total_pages=book.total_pages,
+            uploaded_at=book.uploaded_at,
+            updated_at=book.updated_at,
+            chapters=chapters
+        ))
+    return result
 
 
 @router.get("/{book_id}", response_model=BookWithChapters)

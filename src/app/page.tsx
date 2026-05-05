@@ -34,6 +34,9 @@ interface Chapter {
   chapter_num: number
   start_page: number
   end_page: number
+  content?: string
+  summary?: string | null
+  book_id: string
 }
 
 export default function Home() {
@@ -93,8 +96,12 @@ export default function Home() {
 
       const formData = new FormData()
       formData.append('file', selectedFile)
-      formData.append('title', bookTitle)
-      formData.append('author', bookAuthor)
+      if (bookTitle) {
+        formData.append('title', bookTitle)
+      }
+      if (bookAuthor) {
+        formData.append('author', bookAuthor)
+      }
 
       const response = await fetch('/api/books?XTransformPort=3030', {
         method: 'POST',
@@ -102,8 +109,15 @@ export default function Home() {
       })
 
       if (!response.ok) {
-        const error = await response.json()
-        throw new Error(error.detail || '上传失败')
+        let errorMessage = '上传失败'
+        try {
+          const error = await response.json()
+          errorMessage = error.detail || error.message || errorMessage
+        } catch (e) {
+          const errorText = await response.text()
+          errorMessage = errorText || errorMessage
+        }
+        throw new Error(errorMessage)
       }
 
       const result = await response.json()
@@ -373,7 +387,7 @@ export default function Home() {
       {/* Footer */}
       <footer className="border-t py-6 mt-auto">
         <div className="container mx-auto px-4 text-center text-sm text-muted-foreground">
-          <p>© 2025 引导式阅读 - AI阅读教练</p>
+          <p>© 引导式阅读 - AI阅读教练</p>
         </div>
       </footer>
     </div>

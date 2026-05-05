@@ -8,7 +8,7 @@ import uuid
 from typing import List, Dict, Optional, Literal
 from sqlalchemy.orm import Session
 from app.models.models import Chapter, KnowledgeCard
-from app.services.zai_wrapper import get_zai_client, LLMResponse
+from app.services.zhipu_wrapper import get_zhipu_client, LLMResponse
 import logging
 
 logging.basicConfig(level=logging.INFO)
@@ -18,14 +18,14 @@ logger = logging.getLogger(__name__)
 class KnowledgeCardGenerator:
     """知识卡片生成器"""
 
-    def __init__(self, zai_client=None):
+    def __init__(self, zhipu_client=None):
         """
         初始化知识卡片生成器
 
         Args:
-            zai_client: z-ai客户端（可选）
+            zhipu_client: 智谱AI客户端（可选）
         """
-        self.zai = zai_client or get_zai_client()
+        self.zai = zhipu_client or get_zhipu_client()
 
     async def generate_keyword_cards(
         self,

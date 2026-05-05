@@ -132,3 +132,24 @@ class UserConfig(Base):
     knowledge_level = Column(Integer, default=3)  # 1-5, 用户知识水平
     question_difficulty = Column(Integer, default=3)  # 1-5, 问题难度偏好
     learning_goals = Column(Text, nullable=True)  # 学习目标
+
+
+class UserInteraction(Base):
+    """用户交互记录"""
+    __tablename__ = "user_interactions"
+
+    id = Column(String, primary_key=True, index=True)
+    user_id = Column(String, nullable=False, index=True)
+    book_id = Column(String, ForeignKey("books.id", ondelete="CASCADE"), nullable=False)
+    chapter_id = Column(String, ForeignKey("chapters.id", ondelete="CASCADE"), nullable=False)
+
+    interaction_type = Column(String, nullable=False)  # highlight, note, question, answer, bookmark
+    content = Column(Text, nullable=False)  # 交互内容
+    position = Column(Integer, nullable=True)  # 在章节中的位置（字符数）
+
+    created_at = Column(DateTime(timezone=True), server_default=func.now())
+    updated_at = Column(DateTime(timezone=True), server_default=func.now(), onupdate=func.now())
+
+    # 关系
+    book = relationship("Book")
+    chapter = relationship("Chapter")
