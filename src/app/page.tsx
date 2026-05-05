@@ -96,7 +96,7 @@ export default function Home() {
       formData.append('title', bookTitle)
       formData.append('author', bookAuthor)
 
-      const response = await fetch('/api/books/upload?XTransformPort=3030', {
+      const response = await fetch('/api/books?XTransformPort=3030', {
         method: 'POST',
         body: formData,
       })
