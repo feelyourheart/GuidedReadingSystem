@@ -96,9 +96,8 @@ export default function Home() {
 
       const formData = new FormData()
       formData.append('file', selectedFile)
-      if (bookTitle) {
-        formData.append('title', bookTitle)
-      }
+      // 始终发送title参数，使用文件名作为默认值
+      formData.append('title', bookTitle || selectedFile.name.replace('.pdf', ''))
       if (bookAuthor) {
         formData.append('author', bookAuthor)
       }

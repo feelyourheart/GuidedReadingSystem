@@ -48,9 +48,8 @@ export async function POST(request: Request) {
     // 创建新的 FormData 转发到后端
     const backendFormData = new FormData()
     backendFormData.append('file', file)
-    if (title) {
-      backendFormData.append('title', title)
-    }
+    // 始终发送title参数，使用文件名作为默认值
+    backendFormData.append('title', title || file.name.replace('.pdf', ''))
     if (author) {
       backendFormData.append('author', author)
     }

@@ -1,7 +1,7 @@
 """
 书籍管理API
 """
-from fastapi import APIRouter, Depends, HTTPException, UploadFile, File
+from fastapi import APIRouter, Depends, HTTPException, UploadFile, File, Form
 from sqlalchemy.orm import Session
 from typing import List, Optional
 import shutil
@@ -33,8 +33,8 @@ pdf_service = PDFService(upload_dir=str(UPLOAD_DIR))
 @router.post("/upload", response_model=PDFUploadResponse)
 async def upload_book(
     file: UploadFile = File(...),
-    title: Optional[str] = None,
-    author: Optional[str] = None,
+    title: Optional[str] = Form(None),
+    author: Optional[str] = Form(None),
     db: Session = Depends(get_db)
 ):
     """

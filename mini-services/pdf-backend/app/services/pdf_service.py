@@ -280,8 +280,9 @@ class PDFService:
 
             # 提取元数据
             metadata = parser.detect_metadata()
-            final_title = title or metadata.get("title") or "未命名书籍"
-            final_author = author or metadata.get("author")
+            # 优先使用传入的title（包括空字符串），其次是PDF元数据，最后使用文件名作为默认值
+            final_title = title if title is not None else (metadata.get("title") or Path(file_path).stem)
+            final_author = author if author is not None else metadata.get("author")
 
             # 检测章节
             all_text = parser.extract_all_text()
